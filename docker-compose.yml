@@ -1,0 +1,16 @@
+services:
+  baeboo-ai:
+    build: .
+    container_name: baeboo-ai
+    ports:
+      - "8000:8000"
+    environment:
+      BAEBOO_MASTER_KEY: ${BAEBOO_MASTER_KEY}
+      BAEBOO_ADMIN_USER: ${BAEBOO_ADMIN_USER}
+      BAEBOO_ADMIN_PASSWORD: ${BAEBOO_ADMIN_PASSWORD}
+      BAEBOO_DB: /app/data/baeboo.db
+    volumes:
+      - baeboo_data:/app/data
+    restart: unless-stopped
+volumes:
+  baeboo_data:
