@@ -1,0 +1,100 @@
+name: BaeMoo AI Hourly Autonomy Watch
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baemoo-hourly-autonomy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  repository-health:
+    name: Inspect repository health
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Inspect project structure and source syntax
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python - <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          root = pathlib.Path(".")
+          ignored = {".git", ".venv", "venv", "node_modules", "__pycache__", ".next", "dist", "build"}
+          files = [p for p in root.rglob("*") if p.is_file() and not any(part in ignored for part in p.parts)]
+          py_files = [p for p in files if p.suffix == ".py"]
+          js_files = [p for p in files if p.suffix in {".js", ".mjs", ".cjs"}]
+          json_files = [p for p in files if p.suffix == ".json"]
+
+          print(f"Repository files: {len(files)}")
+          print(f"Python files: {len(py_files)}")
+          print(f"JavaScript files: {len(js_files)}")
+          print(f"JSON files: {len(json_files)}")
+
+          errors = []
+          for path in json_files:
+              try:
+                  json.loads(path.read_text(encoding="utf-8"))
+              except Exception as exc:
+                  errors.append(f"Invalid JSON: {path}: {exc}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+
+          print("JSON validation passed.")
+          PY
+
+      - name: Compile Python sources when present
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mapfile -t files < <(find . -type f -name '*.py'             -not -path './.git/*'             -not -path './.venv/*'             -not -path './venv/*'             -not -path '*/__pycache__/*'             -not -path '*/node_modules/*')
+          if (("${#files[@]}" > 0)); then
+            python -m py_compile "${files[@]}"
+          else
+            echo "No Python sources found; skipping."
+          fi
+
+      - name: Check JavaScript syntax when Node.js is available
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if ! command -v node >/dev/null 2>&1; then
+            echo "Node.js unavailable; skipping JavaScript syntax checks."
+            exit 0
+          fi
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find . -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \)             -not -path './.git/*'             -not -path '*/node_modules/*'             -not -path '*/dist/*'             -not -path '*/build/*' -print0)
+
+      - name: Publish health summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## BaeMoo AI hourly repository check"
+            echo
+            echo "- Repository: ${{ github.repository }}"
+            echo "- Branch: ${{ github.ref_name }}"
+            echo "- Commit: ${{ github.sha }}"
+            echo "- Trigger: ${{ github.event_name }}"
+            echo "- Result: ${{ job.status }}"
+            echo
+            echo "This workflow performs read-only repository validation. It does not modify source code, access provider secrets, merge pull requests, or deploy production."
+          } >> "$GITHUB_STEP_SUMMARY"
