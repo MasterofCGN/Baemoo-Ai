@@ -1,4 +1,4 @@
-# Baeboo AI — Technology Stack Decisions
+# CGN AI System — Technology Stack Decisions
 
 Status: proposed baseline. Versions are not locked until dependency/runtime tests pass.
 
@@ -12,8 +12,8 @@ Portability, open standards, low initial cost, self-hostability, mature ecosyste
 | Web client | Keep existing PWA during hardening | Preserve current UI and install path | Typed React/Next client later, sharing the API |
 | Database | PostgreSQL | Transactional source of truth, mature security and indexing | Managed or self-hosted PostgreSQL |
 | Vector retrieval | pgvector initially | Fewer services; access policy remains near source records | Qdrant or specialized index after benchmarks |
-| Agent orchestration | LangGraph candidate behind Baeboo workflow interfaces | Stateful graphs, checkpointing and human-in-loop | Adapter contract keeps replacement possible |
-| Model gateway | Baeboo-owned provider-neutral gateway; LiteLLM adapter optional | Keeps policy and sovereignty inside Baeboo | Vercel AI Gateway optional hosted adapter |
+| Agent orchestration | LangGraph candidate behind CGN AI System workflow interfaces | Stateful graphs, checkpointing and human-in-loop | Adapter contract keeps replacement possible |
+| Model gateway | CGN AI System-owned provider-neutral gateway; LiteLLM adapter optional | Keeps policy and sovereignty inside CGN AI System | Vercel AI Gateway optional hosted adapter |
 | Provider API | Existing adapters initially; standardize streaming and capability contracts | Current v2 already supports several providers | Add providers through conformance tests |
 | Data ingestion | Python pipeline with pluggable parsers/embeddings/rerankers | Separates parsing, chunking, indexing and citation | External parser or vector service if useful |
 | Training | Hugging Face Transformers + PEFT + TRL | Open ecosystem for model loading, LoRA/QLoRA and preference tuning | Distributed training on dedicated GPU workers |
@@ -26,12 +26,12 @@ Portability, open standards, low initial cost, self-hostability, mature ecosyste
 | CI | GitHub Actions | Repo-native tests, security scan and build | Portable scripts for another CI provider |
 
 ## 3. Agent runtime decision
-Do not write a one-off swarm framework. Define Baeboo-owned interfaces for Workflow, AgentProfile, DispatchEnvelope, ToolGrant, ExecutionRecord and AgentReturn. Use LangGraph initially for durable graph orchestration, subject to a spike verifying current APIs, persistence backend, licensing and restart recovery. LangGraph is an open-source framework for controllable stateful multi-agent workflows and human-in-the-loop; persistence requires a configured checkpoint backend.
+Do not write a one-off swarm framework. Define CGN AI System-owned interfaces for Workflow, AgentProfile, DispatchEnvelope, ToolGrant, ExecutionRecord and AgentReturn. Use LangGraph initially for durable graph orchestration, subject to a spike verifying current APIs, persistence backend, licensing and restart recovery. LangGraph is an open-source framework for controllable stateful multi-agent workflows and human-in-the-loop; persistence requires a configured checkpoint backend.
 
 Vercel eve is an optional route when a project explicitly chooses the Vercel durable-agent runtime. It is not the mandatory core for a sovereignty-first portable platform.
 
 ## 4. Gateway decision
-Baeboo owns model selection policy, tenant/agent authorization, budgets and audit records even if an external proxy is used. LiteLLM can be evaluated as a self-hosted multi-provider proxy with provider/model budget controls; inspect licensing because some advanced budget features may be enterprise-only. Vercel AI Gateway can be an optional hosted gateway, but Baeboo must support direct providers and self-hosted routes too.
+CGN AI System owns model selection policy, tenant/agent authorization, budgets and audit records even if an external proxy is used. LiteLLM can be evaluated as a self-hosted multi-provider proxy with provider/model budget controls; inspect licensing because some advanced budget features may be enterprise-only. Vercel AI Gateway can be an optional hosted gateway, but CGN AI System must support direct providers and self-hosted routes too.
 
 ## 5. Model creation stack
 - Model catalog with license, architecture, parameters, tokenizer, context, modalities, quantization, hardware requirements, source URL, checksum and approval status.
