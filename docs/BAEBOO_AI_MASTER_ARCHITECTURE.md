@@ -1,11 +1,11 @@
-# Baeboo AI — Universal Autonomous Intelligence Factory
+# CGN AI System — Universal Autonomous Intelligence Factory
 
-Architecture baseline: foundation specification derived from owner-approved requirements 1–47 and delegated scope 48–60. Repository baseline: Baeboo AI FullSystem v2.0. Status: specification, not a claim that all modules are implemented.
+Architecture baseline: foundation specification derived from owner-approved requirements 1–47 and delegated scope 48–60. Repository baseline: CGN AI System FullSystem v2.0. First model: BaeMoo AI. Status: specification, not a claim that all modules are implemented.
 
 ## 1. Mission
-Baeboo AI is a user-governed AI platform whose primary product is an AI Factory: it researches, designs, builds, fine-tunes, evaluates, packages, deploys, monitors and improves AI models, agents, applications and workflows. Chat is one client of the platform, not its architectural center.
+CGN AI System is a user-governed AI platform whose primary product is an AI Factory: it researches, designs, builds, fine-tunes, evaluates, packages, deploys, monitors and improves AI models, agents, applications and workflows. Chat is one client of the platform, not its architectural center.
 
-The system must be provider-independent and portable. Hosted models are optional capabilities; the platform must remain able to run supported open-weight models and its own services on infrastructure selected by the owner. "Own model" means ownership of Baeboo architecture, legally usable training data, checkpoints/weights created by the project, model registry, serving configuration and release process. It does not mean copying proprietary weights or private internals of third-party systems.
+The system must be provider-independent and portable. Hosted models are optional capabilities; the platform must remain able to run supported open-weight models and its own services on infrastructure selected by the owner. "Own model" means ownership of CGN AI System architecture, legally usable training data, checkpoints/weights created by the project, model registry, serving configuration and release process. It does not mean copying proprietary weights or private internals of third-party systems.
 
 ## 2. Design principles
 1. Factory-first: capabilities are reusable building blocks that the Factory itself can use to build other systems.
@@ -40,7 +40,7 @@ The system must be provider-independent and portable. Hosted models are optional
 - Retrieval and citation service with source provenance, freshness, access control and limitations.
 
 ### D. AI connectivity plane
-- Baeboo-owned model gateway: normalized provider adapters, model capabilities catalog, routing, fallback, request limits, cost estimates, usage ledger and secret references.
+- CGN AI System-owned model gateway: normalized provider adapters, model capabilities catalog, routing, fallback, request limits, cost estimates, usage ledger and secret references.
 - Optional external gateways (for example Vercel AI Gateway or LiteLLM) are adapters, never mandatory dependencies.
 - Tool/MCP registry, plugin/skill registry, connector builder, schema validation, signed/versioned manifests and sandbox policies.
 - Provider formats are adapters; no provider format is the canonical system contract.
