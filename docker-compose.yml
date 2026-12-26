@@ -5,6 +5,7 @@ services:
     ports:
       - "8000:8000"
     environment:
+      BAEBOO_ENV: ${BAEBOO_ENV:-production}
       BAEBOO_MASTER_KEY: ${BAEBOO_MASTER_KEY}
       BAEBOO_ADMIN_USER: ${BAEBOO_ADMIN_USER}
       BAEBOO_ADMIN_PASSWORD: ${BAEBOO_ADMIN_PASSWORD}

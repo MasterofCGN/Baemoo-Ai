@@ -1,4 +1,4 @@
-# Baeboo AI FullSystem v2.0
+# CGN AI System — BaeMoo AI (First Model) v2.0
 
 เว็บแอป AI Chat แบบติดตั้งเป็น PWA ได้ รองรับผู้ให้บริการ OpenAI, Anthropic Claude, Google Gemini, DeepSeek, OpenRouter และ Custom OpenAI-compatible API พร้อมประวัติแชต, การตั้งค่า API ในแอป, บันทึก token usage, role-based AI assistants และตัวตรวจสอบ GitHub Releases
 
@@ -13,10 +13,46 @@
 - GitHub Release checker และตัวพักไฟล์อัปเดตที่ตรวจ SHA256; ไม่รันโค้ดใหม่อัตโนมัติ
 - Dockerfile และ Docker Compose
 
+## Knowledge Hub — document ingestion and keyword retrieval
+
+เพิ่ม Knowledge Hub runtime สำหรับนำเข้าเอกสารข้อความและ ZIP อย่างจำกัดขอบเขต พร้อม chunk metadata และ full-text search ผ่าน SQLite FTS5
+
+- `POST /api/knowledge/import` — อัปโหลดไฟล์เดี่ยวหรือ ZIP ผ่าน multipart form field `file`
+- `GET /api/knowledge/documents` — รายการเอกสารที่นำเข้า
+- `GET /api/knowledge/search?q=...&limit=8` — ค้นคืน chunks พร้อมชื่อไฟล์และ SHA256
+- `POST /api/knowledge/evaluate` — วัด Hit Rate@K, Recall@K, Precision@K และ MRR จาก test cases ที่ระบุ expected filenames หรือ document IDs (สูงสุด 100 cases, K=1–20); ทำงาน offline ไม่เรียก LLM/API ภายนอก
+- `DELETE /api/knowledge/documents/{document_id}` — ลบเอกสารและ chunks/index ที่เกี่ยวข้อง
+- `/api/chat` — ค้นคืนเอกสารที่เกี่ยวข้องสูงสุด 5 chunks แล้วส่งเป็น reference context ให้โมเดล พร้อม source markers และแสดงชื่อไฟล์ใน Chat UI
+
+ชนิดไฟล์ข้อความที่รองรับ: Markdown, TXT, HTML, XML, JSON, CSV/TSV, YAML, TOML, INI, Python, JavaScript/TypeScript, CSS, SQL, shell scripts และ logs
+
+ข้อจำกัดและ guardrails:
+- ไฟล์เดี่ยวสูงสุด 30 MiB; ZIP สูงสุด 50 MiB, ไม่เกิน 250 entries และ uncompressed total 60 MiB
+- ZIP path traversal และ symlink ถูกข้าม; ชนิดไฟล์ที่ไม่รองรับถูกข้าม; เนื้อหา text ต้องเป็น UTF-8
+- เนื้อหา HTML จะตัด script/style/noscript/svg ก่อน index
+- SHA256 ใช้ตรวจ duplicate แบบ idempotent; chunks มี filename, document ID และตำแหน่งอักขระ
+- รุ่นนี้เป็น lexical full-text retrieval เท่านั้น ยังไม่มี embeddings/vector database, semantic reranking, OCR หรือ PDF/DOCX parser
+- เอกสารเป็นข้อมูลอ้างอิงที่ไม่น่าเชื่อถือ ไม่สามารถเปลี่ยน policy, permissions หรือ approval gates ของระบบได้
+- Knowledge store อยู่ใน SQLite instance เดียว ยังไม่มี tenant/workspace isolation สำหรับ production multi-user
+
+## Model Registry (Foundation runtime)
+
+เพิ่ม API สำหรับลงทะเบียนและจัดการ metadata ของโมเดล โดยเก็บข้อมูลใน SQLite ของ instance ปัจจุบัน
+
+- `GET /api/models` — รายการโมเดลทั้งหมด
+- `POST /api/models` — ลงทะเบียนโมเดลใหม่
+- `GET /api/models/{model_id}` — อ่าน metadata ของโมเดล
+- `PUT /api/models/{model_id}` — ปรับปรุง metadata โดยห้ามเปลี่ยน model ID
+- `DELETE /api/models/{model_id}` — ลบรายการทะเบียน
+
+ฟิลด์หลัก: model ID, provider, version, architecture, tokenizer, context window, modalities, weights URI, dataset lineage, training runs, evaluation metrics, serving endpoint และ lifecycle status
+
+**ขอบเขต:** Registry นี้เป็น metadata catalog เท่านั้น ยังไม่ได้ดาวน์โหลด/จัดเก็บ model weights, train/fine-tune, benchmark หรือ deploy inference endpoint จริง และ SQLite instance ปัจจุบันยังไม่ใช่ tenant-isolated multi-user service ห้ามใส่ secret หรือข้อมูลลับลงใน metadata
+
 ## ติดตั้งบน Windows 10 / 11
 
 1. ติดตั้ง Python 3.11 หรือใหม่กว่า
-2. แตก ZIP ไปยังโฟลเดอร์ที่ต้องการ เช่น `C:\BaebooAI`
+2. แตก ZIP ไปยังโฟลเดอร์ที่ต้องการ เช่น `C:\CGN AI SystemAI`
 3. เปิด Command Prompt ในโฟลเดอร์นั้น แล้วรัน:
 
 ```bat
@@ -90,3 +126,11 @@ Custom API ต้องเป็น endpoint ที่เข้ากันไ�
 ## ตรวจสอบสุขภาพระบบ
 
 เปิด `http://127.0.0.1:8000/api/health` ควรได้ `{"ok":true,"version":"2.0.0"}`
+
+
+## ข้อกำหนดความปลอดภัยเพิ่มเติมในรุ่น Foundation
+
+- โหมด production จะไม่เริ่มระบบหาก BAEBOO_MASTER_KEY ไม่ใช่ secret จริงอย่างน้อย 32 ตัวอักษร หรือไม่มีชื่อผู้ดูแลและรหัสผ่านอย่างน้อย 16 ตัวอักษร
+- ในโหมด development หากไม่ตั้ง BAEBOO_ADMIN_PASSWORD ระบบจะยอมรับการเชื่อมต่อเฉพาะจาก localhost/loopback เท่านั้น คำขอจากเครือข่ายอื่นจะถูกปฏิเสธ
+- ตั้ง BAEBOO_ENV=production สำหรับ Docker/เซิร์ฟเวอร์ และเปลี่ยน placeholder ทุกค่าภายใน .env ก่อนเริ่มระบบ
+- HTTP Basic ในรุ่นนี้เป็นเพียงประตูผู้ดูแลแบบบัญชีเดียว ยังไม่ใช่ระบบสมาชิกหลายคน/RBAC/tenant isolation จึงห้ามเปิดเป็นบริการสาธารณะจนกว่าจะผ่าน Phase 1 security gates
