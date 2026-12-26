@@ -336,7 +336,7 @@ CREATE TRIGGER audit_events_no_mutation
   BEFORE UPDATE OR DELETE ON baeboo.audit_events
   FOR EACH ROW EXECUTE FUNCTION baeboo.reject_audit_mutation();
 
-DO $
+DO $trigger$
 DECLARE
   table_name text;
 BEGIN
@@ -351,7 +351,7 @@ BEGIN
     );
   END LOOP;
 END;
-$;
+$trigger$;
 
 CREATE INDEX IF NOT EXISTS projects_tenant_status_idx ON baeboo.projects(tenant_id, status);
 CREATE INDEX IF NOT EXISTS executions_tenant_status_created_idx ON baeboo.agent_executions(tenant_id, status, created_at DESC);
