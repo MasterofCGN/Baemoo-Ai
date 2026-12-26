@@ -48,8 +48,16 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Compile Python sources
         run: python -m compileall -q app.py baeboo tests
+      - name: Validate JavaScript syntax
+        run: node --check static/app.js && node --check static/factory-ui.js
+      - name: Validate frontend asset references
+        run: python -c "from pathlib import Path; h=Path('static/index.html').read_text(); assert '/static/app.js' in h and '/static/factory-ui.js' in h and 'id=\"factoryPage\"' in h; print('frontend references OK')"
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Apply PostgreSQL migration
