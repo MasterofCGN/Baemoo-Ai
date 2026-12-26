@@ -157,7 +157,7 @@ def ingest_document(
     if not raw:
         raise ValueError("Document is empty")
     if len(raw) > MAX_DOCUMENT_BYTES:
-        raise ValueError("Document exceeds 5 MiB limit")
+        raise ValueError("Document exceeds 30 MiB limit")
     digest = hashlib.sha256(raw).hexdigest()
     existing = connection.execute(
         "SELECT * FROM knowledge_documents WHERE sha256=?", (digest,)
