@@ -74,11 +74,12 @@ CREATE TABLE IF NOT EXISTS baeboo.projects (
   slug text NOT NULL,
   description text,
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived','deleted')),
-  created_by uuid REFERENCES baeboo.users(id) ON DELETE SET NULL,
+  created_by uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (tenant_id, slug),
-  UNIQUE (tenant_id, id)
+  UNIQUE (tenant_id, id),
+  FOREIGN KEY (tenant_id, created_by) REFERENCES baeboo.tenant_memberships(tenant_id, user_id) ON DELETE SET NULL (created_by)
 );
 
 CREATE TABLE IF NOT EXISTS baeboo.agent_profiles (
@@ -93,8 +94,9 @@ CREATE TABLE IF NOT EXISTS baeboo.agent_profiles (
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','validated','active','disabled','retired')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL,
-  UNIQUE (tenant_id, profile_key, version)
+  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL (project_id),
+  UNIQUE (tenant_id, profile_key, version),
+  UNIQUE (tenant_id, id)
 );
 
 CREATE TABLE IF NOT EXISTS baeboo.workflow_definitions (
@@ -107,8 +109,9 @@ CREATE TABLE IF NOT EXISTS baeboo.workflow_definitions (
   checksum text NOT NULL CHECK (checksum ~ '^[a-fA-F0-9]{64}$'),
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','validated','active','retired')),
   created_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL,
-  UNIQUE (tenant_id, workflow_key, version)
+  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL (project_id),
+  UNIQUE (tenant_id, workflow_key, version),
+  UNIQUE (tenant_id, id)
 );
 
 CREATE TABLE IF NOT EXISTS baeboo.agent_executions (
@@ -133,12 +136,13 @@ CREATE TABLE IF NOT EXISTS baeboo.agent_executions (
   finished_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL,
-  FOREIGN KEY (tenant_id, agent_profile_id) REFERENCES baeboo.agent_profiles(tenant_id, id) ON DELETE SET NULL,
-  FOREIGN KEY (tenant_id, workflow_definition_id) REFERENCES baeboo.workflow_definitions(tenant_id, id) ON DELETE SET NULL,
-  FOREIGN KEY (tenant_id, parent_execution_id) REFERENCES baeboo.agent_executions(tenant_id, id) ON DELETE SET NULL,
+  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL (project_id),
+  FOREIGN KEY (tenant_id, agent_profile_id) REFERENCES baeboo.agent_profiles(tenant_id, id) ON DELETE SET NULL (agent_profile_id),
+  FOREIGN KEY (tenant_id, workflow_definition_id) REFERENCES baeboo.workflow_definitions(tenant_id, id) ON DELETE SET NULL (workflow_definition_id),
+  FOREIGN KEY (tenant_id, parent_execution_id) REFERENCES baeboo.agent_executions(tenant_id, id) ON DELETE SET NULL (parent_execution_id),
   UNIQUE (tenant_id, dispatch_id),
-  UNIQUE (tenant_id, idempotency_key)
+  UNIQUE (tenant_id, idempotency_key),
+  UNIQUE (tenant_id, id)
 );
 
 CREATE TABLE IF NOT EXISTS baeboo.tool_grants (
@@ -160,8 +164,8 @@ CREATE TABLE IF NOT EXISTS baeboo.approval_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id uuid NOT NULL REFERENCES baeboo.tenants(id) ON DELETE CASCADE,
   execution_id uuid,
-  requester_id uuid REFERENCES baeboo.users(id) ON DELETE SET NULL,
-  approver_id uuid REFERENCES baeboo.users(id) ON DELETE SET NULL,
+  requester_id uuid,
+  approver_id uuid,
   action_digest text NOT NULL CHECK (action_digest ~ '^[a-fA-F0-9]{64}$'),
   action_summary text NOT NULL,
   target_ref text NOT NULL,
@@ -172,7 +176,9 @@ CREATE TABLE IF NOT EXISTS baeboo.approval_requests (
   expires_at timestamptz,
   decided_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (tenant_id, execution_id) REFERENCES baeboo.agent_executions(tenant_id, id) ON DELETE SET NULL
+  FOREIGN KEY (tenant_id, execution_id) REFERENCES baeboo.agent_executions(tenant_id, id) ON DELETE SET NULL (execution_id),
+  FOREIGN KEY (tenant_id, requester_id) REFERENCES baeboo.tenant_memberships(tenant_id, user_id) ON DELETE SET NULL (requester_id),
+  FOREIGN KEY (tenant_id, approver_id) REFERENCES baeboo.tenant_memberships(tenant_id, user_id) ON DELETE SET NULL (approver_id)
 );
 
 CREATE TABLE IF NOT EXISTS baeboo.model_registry (
@@ -194,7 +200,7 @@ CREATE TABLE IF NOT EXISTS baeboo.model_registry (
   status text NOT NULL DEFAULT 'imported' CHECK (status IN ('imported','experimental','validated','staged','production','retired','rejected')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL,
+  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL (project_id),
   UNIQUE (tenant_id, model_key, version)
 );
 
@@ -213,7 +219,7 @@ CREATE TABLE IF NOT EXISTS baeboo.dataset_registry (
   contains_personal_data boolean NOT NULL DEFAULT false,
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','review','approved','restricted','retired')),
   created_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL,
+  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL (project_id),
   UNIQUE (tenant_id, dataset_key, version)
 );
 
@@ -229,8 +235,8 @@ CREATE TABLE IF NOT EXISTS baeboo.artifacts (
   checksum text NOT NULL CHECK (checksum ~ '^[a-fA-F0-9]{64}$'),
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL,
-  FOREIGN KEY (tenant_id, execution_id) REFERENCES baeboo.agent_executions(tenant_id, id) ON DELETE SET NULL,
+  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL (project_id),
+  FOREIGN KEY (tenant_id, execution_id) REFERENCES baeboo.agent_executions(tenant_id, id) ON DELETE SET NULL (execution_id),
   UNIQUE (tenant_id, artifact_type, name, version)
 );
 
@@ -247,7 +253,7 @@ CREATE TABLE IF NOT EXISTS baeboo.knowledge_sources (
   published_at timestamptz,
   classification text NOT NULL DEFAULT 'internal',
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
-  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL,
+  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL (project_id),
   UNIQUE (tenant_id, source_uri, checksum)
 );
 
@@ -255,7 +261,7 @@ CREATE TABLE IF NOT EXISTS baeboo.memory_records (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id uuid NOT NULL REFERENCES baeboo.tenants(id) ON DELETE CASCADE,
   project_id uuid,
-  owner_user_id uuid REFERENCES baeboo.users(id) ON DELETE CASCADE,
+  owner_user_id uuid,
   memory_type text NOT NULL CHECK (memory_type IN ('working','episodic','semantic','procedural')),
   content jsonb NOT NULL,
   source_refs jsonb NOT NULL DEFAULT '[]'::jsonb,
@@ -264,7 +270,8 @@ CREATE TABLE IF NOT EXISTS baeboo.memory_records (
   expires_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL
+  FOREIGN KEY (tenant_id, project_id) REFERENCES baeboo.projects(tenant_id, id) ON DELETE SET NULL (project_id),
+  FOREIGN KEY (tenant_id, owner_user_id) REFERENCES baeboo.tenant_memberships(tenant_id, user_id) ON DELETE SET NULL (owner_user_id)
 );
 
 CREATE TABLE IF NOT EXISTS baeboo.connector_connections (
@@ -295,13 +302,13 @@ CREATE TABLE IF NOT EXISTS baeboo.usage_ledger (
   compute_seconds numeric(14,3) NOT NULL DEFAULT 0 CHECK (compute_seconds >= 0),
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (tenant_id, execution_id) REFERENCES baeboo.agent_executions(tenant_id, id) ON DELETE SET NULL
+  FOREIGN KEY (tenant_id, execution_id) REFERENCES baeboo.agent_executions(tenant_id, id) ON DELETE SET NULL (execution_id)
 );
 
 CREATE TABLE IF NOT EXISTS baeboo.audit_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id uuid NOT NULL REFERENCES baeboo.tenants(id) ON DELETE CASCADE,
-  actor_id uuid REFERENCES baeboo.users(id) ON DELETE SET NULL,
+  actor_id uuid,
   execution_id uuid,
   event_type text NOT NULL,
   target_ref text,
@@ -310,7 +317,8 @@ CREATE TABLE IF NOT EXISTS baeboo.audit_events (
   result text,
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (tenant_id, execution_id) REFERENCES baeboo.agent_executions(tenant_id, id) ON DELETE SET NULL
+  FOREIGN KEY (tenant_id, execution_id) REFERENCES baeboo.agent_executions(tenant_id, id) ON DELETE SET NULL (execution_id),
+  FOREIGN KEY (tenant_id, actor_id) REFERENCES baeboo.tenant_memberships(tenant_id, user_id) ON DELETE SET NULL (actor_id)
 );
 
 CREATE OR REPLACE FUNCTION baeboo.reject_audit_mutation()
@@ -327,6 +335,23 @@ DROP TRIGGER IF EXISTS audit_events_no_mutation ON baeboo.audit_events;
 CREATE TRIGGER audit_events_no_mutation
   BEFORE UPDATE OR DELETE ON baeboo.audit_events
   FOR EACH ROW EXECUTE FUNCTION baeboo.reject_audit_mutation();
+
+DO $
+DECLARE
+  table_name text;
+BEGIN
+  FOREACH table_name IN ARRAY ARRAY[
+    'tenants','users','projects','agent_profiles','agent_executions',
+    'model_registry','memory_records','connector_connections'
+  ] LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS touch_updated_at ON baeboo.%I', table_name);
+    EXECUTE format(
+      'CREATE TRIGGER touch_updated_at BEFORE UPDATE ON baeboo.%I FOR EACH ROW EXECUTE FUNCTION baeboo.touch_updated_at()',
+      table_name
+    );
+  END LOOP;
+END;
+$;
 
 CREATE INDEX IF NOT EXISTS projects_tenant_status_idx ON baeboo.projects(tenant_id, status);
 CREATE INDEX IF NOT EXISTS executions_tenant_status_created_idx ON baeboo.agent_executions(tenant_id, status, created_at DESC);
