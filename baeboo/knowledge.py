@@ -20,11 +20,11 @@ SUPPORTED_SUFFIXES = {
     ".py", ".js", ".ts", ".tsx", ".jsx", ".css", ".sql", ".sh",
     ".bat", ".ps1", ".log", ".env.example",
 }
-MAX_DOCUMENT_BYTES = 5 * 1024 * 1024
+MAX_DOCUMENT_BYTES = 30 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024
 MAX_ARCHIVE_FILES = 250
-MAX_ARCHIVE_TOTAL_UNCOMPRESSED = 30 * 1024 * 1024
-MAX_CHUNKS_PER_DOCUMENT = 1000
+MAX_ARCHIVE_TOTAL_UNCOMPRESSED = 60 * 1024 * 1024
+MAX_CHUNKS_PER_DOCUMENT = 25000
 CHUNK_CHARS = 1400
 CHUNK_OVERLAP = 180
 
@@ -108,7 +108,7 @@ def init_knowledge_store(connection: sqlite3.Connection) -> None:
 def _normalize_text(filename: str, raw: bytes) -> str:
     suffix = PurePosixPath(filename).suffix.lower()
     if len(raw) > MAX_DOCUMENT_BYTES:
-        raise ValueError("Document exceeds 5 MiB limit")
+        raise ValueError("Document exceeds 30 MiB limit")
     if suffix not in SUPPORTED_SUFFIXES:
         raise ValueError(f"Unsupported document type: {suffix or '(no extension)'}")
     text = raw.decode("utf-8-sig", errors="strict")
@@ -203,7 +203,7 @@ def import_zip_archive(connection: sqlite3.Connection, raw: bytes) -> dict[str, 
         raise ValueError("ZIP contains more than 250 files")
     total = sum(item.file_size for item in infos)
     if total > MAX_ARCHIVE_TOTAL_UNCOMPRESSED:
-        raise ValueError("ZIP uncompressed size exceeds 30 MiB")
+        raise ValueError("ZIP uncompressed size exceeds 60 MiB")
     imported: list[dict[str, Any]] = []
     skipped: list[dict[str, str]] = []
     for info in infos:
@@ -213,7 +213,7 @@ def import_zip_archive(connection: sqlite3.Connection, raw: bytes) -> dict[str, 
             skipped.append({"filename": info.filename, "reason": "unsafe archive path or symlink"})
             continue
         if info.file_size > MAX_DOCUMENT_BYTES:
-            skipped.append({"filename": info.filename, "reason": "file exceeds 5 MiB"})
+            skipped.append({"filename": info.filename, "reason": "file exceeds 30 MiB"})
             continue
         if path.suffix.lower() not in SUPPORTED_SUFFIXES:
             skipped.append({"filename": info.filename, "reason": "unsupported file type"})
