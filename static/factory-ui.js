@@ -47,7 +47,7 @@
    $("#langToggle").innerHTML=language==="th"?"TH <span>/</span> EN":"EN <span>/</span> TH";
    const active=$(".page.show")?.id.replace("Page","");
    const th={factory:"ภาพรวม Factory",chat:"สั่งงาน AI",agents:"กองทัพ Agent",models:"ห้องปฏิบัติการ Model",data:"โรงงานข้อมูล",knowledge:"คลังความรู้",evaluation:"ศูนย์ประเมินผล",deployment:"ติดตั้งและ Runtime",connections:"API / Connectors",usage:"Usage & Cost",governance:"Governance & Safety",updates:"App Updates"};
-   $("#pageTitle").textContent=language==="th"?(th[active]||"Baeboo AI"):(titles[active]||"Baeboo AI");
+   $("#pageTitle").textContent=language==="th"?(th[active]||"BaeMoo AI"):(titles[active]||"BaeMoo AI");
  });
  showPage("factory");
  setTimeout(refreshDashboard,100);
