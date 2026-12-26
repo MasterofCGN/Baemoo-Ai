@@ -1,4 +1,4 @@
-# Baeboo AI — Security, Governance & Threat Model
+# CGN AI System — Security, Governance & Threat Model
 
 Status: mandatory baseline before public hosting or multi-user production.
 
