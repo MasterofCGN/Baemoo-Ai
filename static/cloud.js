@@ -10,8 +10,8 @@
   async function invoke(action,payload={}) {
     if(!workspaceId) throw new Error("ยังไม่มี Workspace กรุณาลงชื่อเข้าใช้และยืนยันอีเมลก่อน");
     const {data,error}=await client.functions.invoke("cgn-ai-gateway",{body:{action,workspace_id:workspaceId,...payload}});
-    if(error){let message=error.message||"Gateway request failed";try{if(error.context?.json){const body=await error.context.json();message=body.error||message}}catch{}throw new Error(message)}
-    if(data?.error)throw new Error(data.error);return data;
+    if(error){let message=error.message||"Gateway request failed";try{if(error.context?.json){const body=await error.context.json();message=[body.error,body.provider_status?"HTTP "+body.provider_status:"",body.detail||""].filter(Boolean).join(" · ")||message}}catch{}throw new Error(message)}
+    if(data?.error)throw new Error([data.error,data.provider_status?"HTTP "+data.provider_status:"",data.detail||""].filter(Boolean).join(" · "));return data;
   }
   function status(message){if($("runtimeLabel"))$("runtimeLabel").textContent="Supabase Cloud Runtime";if($("systemStateText"))$("systemStateText").textContent=workspaceId?"Cloud connected":"Sign-in required";if($("factoryStatus"))$("factoryStatus").textContent=message;if($("cgnAuthStatus")&&currentUser&&workspaceId)$("cgnAuthStatus").textContent=currentUser.email+" · Workspace connected"}
   async function resolveWorkspace(){
