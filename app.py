@@ -84,7 +84,8 @@ def init_db():
         CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, conversation_id INTEGER NOT NULL, role TEXT NOT NULL, content TEXT NOT NULL, provider TEXT, model TEXT, prompt_tokens INTEGER DEFAULT 0, completion_tokens INTEGER DEFAULT 0, created REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS usage (id INTEGER PRIMARY KEY AUTOINCREMENT, provider TEXT, model TEXT, prompt_tokens INTEGER, completion_tokens INTEGER, total_tokens INTEGER, created REAL NOT NULL);
         ''')
-        init_model_registry(c)\n        init_knowledge_store(c)
+        init_model_registry(c)
+        init_knowledge_store(c)
 
 def setting(key, default=None):
     with db() as c:
