@@ -1,6 +1,6 @@
 # Supabase database migrations
 
-This directory records the live public-schema migration history for CGN AI System. Files were read back from `supabase_migrations.schema_migrations` in project `rvowqkyxcjxvkwecdpux` and committed verbatim.
+This directory records the live public-schema migration history for CGN AI System. The files below were read back verbatim from `supabase_migrations.schema_migrations` in project `rvowqkyxcjxvkwecdpux`.
 
 - `20261226115346_secure_rls_auto_enable_function.sql`
 - `20261226115543_cgn_ai_core_foundation_v1.sql`
