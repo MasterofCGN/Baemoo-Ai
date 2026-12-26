@@ -1,4 +1,4 @@
-# Baeboo AI FullSystem v2.0
+# CGN AI System — BaeMoo AI (First Model) v2.0
 
 เว็บแอป AI Chat แบบติดตั้งเป็น PWA ได้ รองรับผู้ให้บริการ OpenAI, Anthropic Claude, Google Gemini, DeepSeek, OpenRouter และ Custom OpenAI-compatible API พร้อมประวัติแชต, การตั้งค่า API ในแอป, บันทึก token usage, role-based AI assistants และตัวตรวจสอบ GitHub Releases
 
