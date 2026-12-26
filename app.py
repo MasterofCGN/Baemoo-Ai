@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Optional
 import httpx
 from cryptography.fernet import Fernet
-from fastapi import FastAPI, HTTPException, Request, Depends
+from fastapi import FastAPI, HTTPException, Request, Depends, File, UploadFile
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 import secrets
 from fastapi.responses import HTMLResponse, StreamingResponse, FileResponse
@@ -80,7 +80,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, conversation_id INTEGER NOT NULL, role TEXT NOT NULL, content TEXT NOT NULL, provider TEXT, model TEXT, prompt_tokens INTEGER DEFAULT 0, completion_tokens INTEGER DEFAULT 0, created REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS usage (id INTEGER PRIMARY KEY AUTOINCREMENT, provider TEXT, model TEXT, prompt_tokens INTEGER, completion_tokens INTEGER, total_tokens INTEGER, created REAL NOT NULL);
         ''')
-        init_model_registry(c)
+        init_model_registry(c)\n        init_knowledge_store(c)
 
 def setting(key, default=None):
     with db() as c:
@@ -332,6 +332,58 @@ def api_delete_model(model_id: str):
     if not deleted:
         raise HTTPException(404, 'Model not found')
     return {'ok': True, 'model_id': model_id}
+
+
+
+@app.get('/api/knowledge/documents')
+def api_knowledge_documents():
+    with db() as c:
+        return list_documents(c)
+
+
+@app.post('/api/knowledge/import')
+async def api_knowledge_import(file: UploadFile = File(...)):
+    filename = (file.filename or '').strip()
+    if not filename:
+        raise HTTPException(400, 'Filename is required')
+    raw = await file.read(MAX_ARCHIVE_BYTES + 1)
+    if not raw:
+        raise HTTPException(400, 'Uploaded file is empty')
+    if len(raw) > MAX_ARCHIVE_BYTES:
+        raise HTTPException(413, 'Upload exceeds 50 MiB limit')
+    try:
+        with db() as c:
+            if filename.lower().endswith('.zip'):
+                return import_zip_archive(c, raw)
+            result = ingest_document(
+                c,
+                filename,
+                raw,
+                file.content_type,
+            )
+            return {'imported_count': 1, 'skipped_count': 0, 'documents': [result], 'skipped': []}
+    except UnicodeDecodeError:
+        raise HTTPException(400, 'This file is not valid UTF-8 text; convert it to UTF-8 or use a supported parser.')
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.get('/api/knowledge/search')
+def api_knowledge_search(q: str, limit: int = 8):
+    if not q.strip():
+        raise HTTPException(400, 'Search query is required')
+    with db() as c:
+        results = search_knowledge(c, q, limit)
+    return {'query': q, 'results': results, 'retrieval': 'sqlite-fts5-keyword'}
+    
+
+@app.delete('/api/knowledge/documents/{document_id}')
+def api_knowledge_delete(document_id: int):
+    with db() as c:
+        deleted = delete_document(c, document_id)
+    if not deleted:
+        raise HTTPException(404, 'Knowledge document not found')
+    return {'ok': True, 'document_id': document_id}
 
 
 @app.get('/api/health')
