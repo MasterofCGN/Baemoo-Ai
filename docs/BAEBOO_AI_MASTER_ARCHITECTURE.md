@@ -1,6 +1,6 @@
 # CGN AI System — Universal Autonomous Intelligence Factory
 
-Architecture baseline: foundation specification derived from owner-approved requirements 1–47 and delegated scope 48–60. Repository baseline: CGN AI System FullSystem v2.0. First model: BaeMoo AI. First model: BaeMoo AI. Status: specification, not a claim that all modules are implemented.
+Architecture baseline: foundation specification derived from owner-approved requirements 1–47 and delegated scope 48–60. Repository baseline: CGN AI System FullSystem v2.0. First model: BaeMoo AI. Status: specification, not a claim that all modules are implemented.
 
 ## 1. Mission
 CGN AI System is a user-governed AI platform whose primary product is an AI Factory: it researches, designs, builds, fine-tunes, evaluates, packages, deploys, monitors and improves AI models, agents, applications and workflows. Chat is one client of the platform, not its architectural center.
