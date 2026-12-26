@@ -1,6 +1,6 @@
-# Baeboo AI — Agent Runtime Contracts
+# CGN AI System — Agent Runtime Contracts
 
-Status: design contract for implementation. Any runtime (LangGraph, eve or custom workflow engine) must conform to Baeboo-owned contracts.
+Status: design contract for implementation. Any runtime (LangGraph, eve or custom workflow engine) must conform to CGN AI System-owned contracts.
 
 ## 1. Core entities
 - AgentProfile: id, version, display name, purpose, system policy, allowed model capabilities, tool grants, required inputs, output schema, owner/tenant and lifecycle.
