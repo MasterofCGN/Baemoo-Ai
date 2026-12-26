@@ -5,7 +5,27 @@
 <link rel="manifest" href="/static/manifest.json"><title>CGN AI System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css"></head><body>
+<link rel="stylesheet" href="/static/style.css"><style>
+.supabase-auth-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;margin:0 0 18px;border:1px solid rgba(91,160,190,.22);border-radius:14px;background:rgba(10,24,38,.65)}
+.supabase-auth-bar>div{display:flex;flex-direction:column;min-width:180px;margin-right:auto}.supabase-auth-bar small{color:#8fa7b9;font-size:11px}
+.supabase-auth-bar input,.automation-layout input,.automation-layout select,.automation-layout textarea{min-width:0;padding:9px 11px;border:1px solid rgba(120,160,190,.25);border-radius:9px;background:#091522;color:#e7f1f7}
+.supabase-auth-bar button{padding:9px 12px;border:1px solid rgba(89,185,205,.35);border-radius:9px;background:rgba(26,92,110,.3);color:#d9f8ff;cursor:pointer}
+.automation-layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(320px,1.15fr);gap:16px;margin-bottom:16px}
+.automation-layout label{display:flex;flex-direction:column;gap:6px;margin:10px 0;color:#a9c0cf;font-size:12px}
+.automation-layout textarea{font-family:ui-monospace,monospace;font-size:12px}
+.automation-layout .checkline{display:flex;flex-direction:row;align-items:center}
+.cgn-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(130,170,190,.12)}
+.cgn-row:last-child{border-bottom:0}.cgn-row small{display:block;color:#8fa7b9;margin-top:4px}
+.cgn-row button{border:1px solid rgba(89,185,205,.3);background:rgba(20,80,100,.25);color:#d9f8ff;padding:7px 10px;border-radius:8px;cursor:pointer}
+.plugin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.plugin-card{border:1px solid rgba(100,160,190,.2);border-radius:14px;padding:16px;background:rgba(10,24,38,.55)}
+.plugin-card p{color:#9bb0bf;font-size:12px;line-height:1.5;min-height:48px}
+.plugin-card button{padding:8px 12px;border-radius:8px;border:1px solid rgba(89,185,205,.3);background:rgba(20,80,100,.25);color:#d9f8ff;cursor:pointer}
+.runtime-stats{margin-bottom:16px}
+.cgn-state{font-size:11px;padding:4px 8px;border-radius:99px;background:rgba(100,150,170,.12);color:#b8d3e0}
+.cgn-state.succeeded,.cgn-state.online{color:#9fe5c2}.cgn-state.failed,.cgn-state.dead_letter{color:#ffb2a9}
+@media(max-width:800px){.automation-layout{grid-template-columns:1fr}.supabase-auth-bar>div{width:100%}.supabase-auth-bar input{flex:1;min-width:130px}}
+</style></head><body>
 <div class="app-shell">
 <aside class="sidebar" id="sidebar">
  <div class="brand"><div class="brand-mark">C<i></i></div><div><b>CGN AI System</b><small>INTELLIGENCE FACTORY</small></div></div>
@@ -25,7 +45,10 @@
  <button class="nav" data-page="connections"><span class="nav-icon">⌘</span><span>API / Connectors</span></button>
  <button class="nav" data-page="usage"><span class="nav-icon">▥</span><span>Usage & Cost</span></button>
  <button class="nav" data-page="governance"><span class="nav-icon">⬡</span><span>Governance & Safety</span></button>
- <button class="nav" data-page="updates"><span class="nav-icon">↻</span><span>App Updates</span></button></div>
+ <button class="nav" data-page="updates"><span class="nav-icon">↻</span><span>App Updates</span></button>
+ <button class="nav" data-page="automations"><span class="nav-icon">⟳</span><span>Automation</span></button>
+ <button class="nav" data-page="plugins"><span class="nav-icon">⌘</span><span>Plugin Hub</span></button>
+ <button class="nav" data-page="runtime"><span class="nav-icon">◉</span><span>Runtime & Realtime</span></button></div>
  <div class="recent-wrap"><div class="nav-label">RECENT CHATS</div><div id="history" class="history"></div></div>
  <div class="sidebar-bottom"><div class="sidebar-runtime"><i></i><span id="runtimeLabel">Local runtime</span><small id="version">v2.0.0</small></div>
  <button class="profile-row" data-go="governance"><span class="profile-avatar">O</span><span><b>Workspace Owner</b><small>Personal · Admin</small></span><em>•••</em></button></div>
@@ -34,6 +57,13 @@
 <header class="topbar"><div class="topbar-left"><button class="mobile-menu" id="menuBtn">☰</button><div class="breadcrumb"><span>CGN AI SYSTEM</span><b>/</b><strong id="pageTitle">Factory Overview</strong></div></div>
 <div class="topbar-actions"><div class="system-state"><i></i><span id="systemStateText">System initializing</span></div><button class="icon-button" data-go="usage">◷</button><button class="language-button" id="langToggle">TH <span>/</span> EN</button><button class="avatar-button" data-go="governance">O</button></div></header>
 <div class="content-wrap">
+
+<div class="supabase-auth-bar">
+ <div><b>CGN Cloud Identity</b><small id="cgnAuthStatus">Not signed in · Sign in or create your owner account</small></div>
+ <input id="cgnAuthEmail" type="email" autocomplete="email" placeholder="Email">
+ <input id="cgnAuthPassword" type="password" autocomplete="current-password" placeholder="Password">
+ <button id="cgnAuthSignIn">Sign in</button><button id="cgnAuthSignUp">Create account</button><button id="cgnAuthSignOut" hidden>Sign out</button>
+</div>
 
 <section id="factoryPage" class="page show">
  <div class="hero-panel"><div class="hero-copy"><div class="eyebrow">UNIVERSAL AUTONOMOUS INTELLIGENCE FACTORY</div>
@@ -144,6 +174,48 @@
 <section id="updatesPage" class="page"><div class="page-intro"><div><div class="eyebrow">RELEASE MANAGEMENT</div><h2>Application Updates</h2><p>ตรวจสอบ GitHub Releases และ SHA256 ก่อนพักไฟล์อัปเดต</p></div><span class="soft-tag">STAGE-ONLY UPDATER</span></div>
  <div class="panel updatePanel"><label>GitHub Owner<input id="ghOwner" placeholder="username or organization"></label><label>Repository<input id="ghRepo" placeholder="CGN-AI-System"></label><button class="primary" id="checkUpdate">Check latest release</button><div id="updateResult" class="updateResult">ยังไม่ได้ตรวจสอบ</div><div class="divider"></div><h3>Verify and stage package</h3><label>Release ZIP URL<input id="updateUrl" placeholder="https://github.com/.../package.zip"></label><label>SHA256<input id="updateHash" placeholder="64-character SHA256"></label><button class="primary" id="stageUpdate">Verify hash and stage</button><p class="note">ระบบไม่รันโค้ดที่ดาวน์โหลดหรือแทนที่ไฟล์อัตโนมัติ</p></div></section>
 
+
+<section id="automationsPage" class="page">
+ <div class="page-intro"><div><div class="eyebrow">WORKFLOW ORCHESTRATION</div><h2>Automation Studio</h2><p>สร้าง Workflow แบบ Manual, Schedule และ Event Trigger พร้อมประวัติการทำงาน</p></div><span class="soft-tag">SUPABASE CRON + JOB QUEUE</span></div>
+ <div class="notice-panel"><b>Runtime actions available</b><p>รองรับ health_check, noop และ emit_event ใน Worker รุ่นแรก ส่วนการเรียก LLM, Webhook ภายนอก และการกระทำที่มีค่าใช้จ่ายจะถูกเปิดหลังเชื่อม Provider/สิทธิ์อนุมัติ</p></div>
+ <div class="automation-layout">
+  <div class="panel">
+   <div class="eyebrow">CREATE WORKFLOW</div><h3>New automation</h3>
+   <label>Workflow name<input id="cgnWorkflowName" placeholder="เช่น Daily system check"></label>
+   <label>Description<input id="cgnWorkflowDescription" placeholder="อธิบายงานที่ต้องทำ"></label>
+   <label>Trigger<select id="cgnWorkflowTrigger"><option value="manual">Manual</option><option value="schedule">Schedule interval</option><option value="event">Event trigger</option></select></label>
+   <label id="cgnIntervalWrap">Run every (minutes)<input id="cgnWorkflowInterval" type="number" min="1" max="44640" value="5"></label>
+   <label id="cgnEventWrap" hidden>Event type<input id="cgnWorkflowEvent" placeholder="เช่น runtime.job.succeeded"></label>
+   <label>Steps · JSON<textarea id="cgnWorkflowSteps" rows="5" spellcheck="false">[
+  {"action":"health_check"},
+  {"action":"emit_event","event_type":"cgn.workflow.completed","payload":{"source":"automation-studio"}}
+]</textarea></label>
+   <label class="checkline"><input id="cgnWorkflowEnabled" type="checkbox" checked> Enable workflow immediately</label>
+   <button class="button-primary" id="cgnCreateWorkflow">Create workflow</button><div id="cgnWorkflowCreateStatus" class="note"></div>
+  </div>
+  <div class="panel"><div class="panel-heading"><div><div class="eyebrow">WORKSPACE AUTOMATIONS</div><h3>Workflow catalog</h3></div><button id="cgnRefreshWorkflows" class="button-secondary">Refresh ↻</button></div><div id="cgnWorkflowList">Sign in to load workflows.</div></div>
+ </div>
+ <div class="panel"><div class="eyebrow">EXECUTION HISTORY</div><h3>Recent automation runs</h3><div id="cgnAutomationRuns">No runs yet.</div></div>
+</section>
+<section id="pluginsPage" class="page">
+ <div class="page-intro"><div><div class="eyebrow">EXTENSION ECOSYSTEM</div><h2>CGN Plugin Hub</h2><p>ติดตั้งและเปิด/ปิด capability ระดับ Workspace</p></div><span class="soft-tag">WORKSPACE SCOPED</span></div>
+ <div class="notice-panel"><b>Core plugins are native</b><p>ติดตั้งโมดูลที่ทำงานกับ Supabase โดยตรง ไม่ต้องพึ่งบริการเสียเงินภายนอก ส่วน Connector ภายนอกจะเพิ่มเมื่อมีบัญชีและสิทธิ์ API</p></div>
+ <div id="cgnPluginList" class="plugin-grid">Sign in to load plugins.</div>
+</section>
+<section id="runtimePage" class="page">
+ <div class="page-intro"><div><div class="eyebrow">EXECUTION & LIVE TELEMETRY</div><h2>Runtime & Realtime Center</h2><p>ติดตาม Queue, Workers, Events และสถานะ Workflow แบบสด</p></div><span class="soft-tag" id="cgnRealtimeStatus">REALTIME CONNECTING</span></div>
+ <div class="stats runtime-stats">
+  <div class="stat"><small>QUEUED JOBS</small><strong id="cgnQueuedJobs">—</strong><span>Waiting for worker</span></div>
+  <div class="stat"><small>RUNNING JOBS</small><strong id="cgnRunningJobs">—</strong><span>In execution</span></div>
+  <div class="stat"><small>WORKERS SEEN</small><strong id="cgnWorkerCount">—</strong><span>Heartbeat records</span></div>
+ </div>
+ <div class="panel"><div class="panel-heading"><div><div class="eyebrow">DURABLE JOB QUEUE</div><h3>Runtime jobs</h3></div><button class="button-secondary" id="cgnRefreshRuntime">Refresh ↻</button></div><div id="cgnRuntimeJobs">Sign in to load runtime jobs.</div></div>
+ <div class="panel"><div class="eyebrow">LIVE EVENT STREAM</div><h3>Runtime events</h3><div id="cgnRuntimeEvents">No events yet.</div></div>
+ <div class="panel"><div class="eyebrow">WORKER HEARTBEATS</div><h3>Active workers</h3><div id="cgnRuntimeWorkers">No worker heartbeat yet. Workers appear after processing a job.</div></div>
+</section>
+
 <footer class="app-footer"><span>CGN AI SYSTEM AI FACTORY</span><span>Architecture-first · Evidence-driven · Human-governed</span></footer>
 </div></main></div><div id="toast" class="toast"></div>
-<script src="/static/app.js"></script><script src="/static/factory-ui.js"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<script>window.CGN_SUPABASE_URL="https://rvowqkyxcjxvkwecdpux.supabase.co";window.CGN_SUPABASE_PUBLISHABLE_KEY="sb_publishable_bnp36Ymv7BG-PMi6Wk0-Og_10zDP5GE";</script>
+<script src="/static/app.js"></script><script src="/static/factory-ui.js"></script><script src="/static/automation.js"></script></body></html>
