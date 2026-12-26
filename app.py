@@ -30,6 +30,10 @@ ADMIN_USER = os.getenv('BAEBOO_ADMIN_USER', '').strip() or 'admin'
 ADMIN_PASSWORD = os.getenv('BAEBOO_ADMIN_PASSWORD', '').strip()
 
 from baeboo.security import basic_auth_matches, is_loopback_host, production_config_errors
+from baeboo.model_registry import (
+    ModelRecord, create_model, delete_model, get_model,
+    init_model_registry, list_models, update_model,
+)
 
 @app.middleware('http')
 async def optional_basic_auth(request: Request, call_next):
@@ -76,6 +80,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, conversation_id INTEGER NOT NULL, role TEXT NOT NULL, content TEXT NOT NULL, provider TEXT, model TEXT, prompt_tokens INTEGER DEFAULT 0, completion_tokens INTEGER DEFAULT 0, created REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS usage (id INTEGER PRIMARY KEY AUTOINCREMENT, provider TEXT, model TEXT, prompt_tokens INTEGER, completion_tokens INTEGER, total_tokens INTEGER, created REAL NOT NULL);
         ''')
+        init_model_registry(c)
 
 def setting(key, default=None):
     with db() as c:
@@ -283,6 +288,51 @@ async def stage_update(body:StageInput):
     except Exception as e: raise HTTPException(400,f'Invalid update archive: {e}')
     stage=ROOT/'update-staged.zip'; stage.write_bytes(r.content)
     return {'ok':True,'file':'update-staged.zip','sha256':digest,'message':'อัปเดตถูกตรวจสอบและพักไว้แล้ว กรุณาสำรองข้อมูลและติดตั้งด้วยตนเองก่อนรีสตาร์ต'}
+
+@app.get('/api/models')
+def api_list_models():
+    with db() as c:
+        return list_models(c)
+
+
+@app.post('/api/models', status_code=201)
+def api_create_model(body: ModelRecord):
+    try:
+        with db() as c:
+            return create_model(c, body)
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, 'model_id already exists')
+
+
+@app.get('/api/models/{model_id:path}')
+def api_get_model(model_id: str):
+    with db() as c:
+        item = get_model(c, model_id)
+    if item is None:
+        raise HTTPException(404, 'Model not found')
+    return item
+
+
+@app.put('/api/models/{model_id:path}')
+def api_update_model(model_id: str, body: ModelRecord):
+    try:
+        with db() as c:
+            item = update_model(c, model_id, body)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    if item is None:
+        raise HTTPException(404, 'Model not found')
+    return item
+
+
+@app.delete('/api/models/{model_id:path}')
+def api_delete_model(model_id: str):
+    with db() as c:
+        deleted = delete_model(c, model_id)
+    if not deleted:
+        raise HTTPException(404, 'Model not found')
+    return {'ok': True, 'model_id': model_id}
+
 
 @app.get('/api/health')
 def health(): return {'ok':True,'version':APP_VERSION}
