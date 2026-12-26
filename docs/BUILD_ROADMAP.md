@@ -1,4 +1,4 @@
-# Baeboo AI — Build Roadmap & Release Gates
+# CGN AI System — Build Roadmap & Release Gates
 
 Baseline: existing v2.0 preserved on main. Work starts on baeboo-ai-factory-foundation.  
 Status labels: Planned / In progress / Implemented / Tested / Verified in deployment. A document or stub is not a completed feature.
