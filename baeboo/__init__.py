@@ -1,1 +1,1 @@
-"""Baeboo AI application package helpers."""
+"""CGN AI System application package helpers (legacy package namespace)."""
