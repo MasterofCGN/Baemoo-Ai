@@ -56,7 +56,7 @@ class KnowledgeStoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ingest_document(self.connection, "payload.exe", b"no")
         with self.assertRaises(ValueError):
-            ingest_document(self.connection, "huge.txt", b"x" * (5 * 1024 * 1024 + 1))
+            ingest_document(self.connection, "huge.txt", b"x" * (30 * 1024 * 1024 + 1))
 
     def test_zip_import_skips_unsupported_files_and_rejects_traversal(self):
         stream = io.BytesIO()
