@@ -13,6 +13,20 @@
 - GitHub Release checker และตัวพักไฟล์อัปเดตที่ตรวจ SHA256; ไม่รันโค้ดใหม่อัตโนมัติ
 - Dockerfile และ Docker Compose
 
+## Model Registry (Foundation runtime)
+
+เพิ่ม API สำหรับลงทะเบียนและจัดการ metadata ของโมเดล โดยเก็บข้อมูลใน SQLite ของ instance ปัจจุบัน
+
+- `GET /api/models` — รายการโมเดลทั้งหมด
+- `POST /api/models` — ลงทะเบียนโมเดลใหม่
+- `GET /api/models/{model_id}` — อ่าน metadata ของโมเดล
+- `PUT /api/models/{model_id}` — ปรับปรุง metadata โดยห้ามเปลี่ยน model ID
+- `DELETE /api/models/{model_id}` — ลบรายการทะเบียน
+
+ฟิลด์หลัก: model ID, provider, version, architecture, tokenizer, context window, modalities, weights URI, dataset lineage, training runs, evaluation metrics, serving endpoint และ lifecycle status
+
+**ขอบเขต:** Registry นี้เป็น metadata catalog เท่านั้น ยังไม่ได้ดาวน์โหลด/จัดเก็บ model weights, train/fine-tune, benchmark หรือ deploy inference endpoint จริง และ SQLite instance ปัจจุบันยังไม่ใช่ tenant-isolated multi-user service ห้ามใส่ secret หรือข้อมูลลับลงใน metadata
+
 ## ติดตั้งบน Windows 10 / 11
 
 1. ติดตั้ง Python 3.11 หรือใหม่กว่า
