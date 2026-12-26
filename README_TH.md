@@ -13,6 +13,26 @@
 - GitHub Release checker และตัวพักไฟล์อัปเดตที่ตรวจ SHA256; ไม่รันโค้ดใหม่อัตโนมัติ
 - Dockerfile และ Docker Compose
 
+## Knowledge Hub — document ingestion and keyword retrieval
+
+เพิ่ม Knowledge Hub runtime สำหรับนำเข้าเอกสารข้อความและ ZIP อย่างจำกัดขอบเขต พร้อม chunk metadata และ full-text search ผ่าน SQLite FTS5
+
+- `POST /api/knowledge/import` — อัปโหลดไฟล์เดี่ยวหรือ ZIP ผ่าน multipart form field `file`
+- `GET /api/knowledge/documents` — รายการเอกสารที่นำเข้า
+- `GET /api/knowledge/search?q=...&limit=8` — ค้นคืน chunks พร้อมชื่อไฟล์และ SHA256
+- `DELETE /api/knowledge/documents/{document_id}` — ลบเอกสารและ chunks/index ที่เกี่ยวข้อง
+
+ชนิดไฟล์ข้อความที่รองรับ: Markdown, TXT, HTML, XML, JSON, CSV/TSV, YAML, TOML, INI, Python, JavaScript/TypeScript, CSS, SQL, shell scripts และ logs
+
+ข้อจำกัดและ guardrails:
+- ไฟล์เดี่ยวสูงสุด 5 MiB; ZIP สูงสุด 50 MiB, ไม่เกิน 250 entries และ uncompressed total 30 MiB
+- ZIP path traversal และ symlink ถูกข้าม; ชนิดไฟล์ที่ไม่รองรับถูกข้าม; เนื้อหา text ต้องเป็น UTF-8
+- เนื้อหา HTML จะตัด script/style/noscript/svg ก่อน index
+- SHA256 ใช้ตรวจ duplicate แบบ idempotent; chunks มี filename, document ID และตำแหน่งอักขระ
+- รุ่นนี้เป็น lexical full-text retrieval เท่านั้น ยังไม่มี embeddings/vector database, semantic reranking, OCR หรือ PDF/DOCX parser
+- เอกสารเป็นข้อมูลอ้างอิงที่ไม่น่าเชื่อถือ ไม่สามารถเปลี่ยน policy, permissions หรือ approval gates ของระบบได้
+- Knowledge store อยู่ใน SQLite instance เดียว ยังไม่มี tenant/workspace isolation สำหรับ production multi-user
+
 ## Model Registry (Foundation runtime)
 
 เพิ่ม API สำหรับลงทะเบียนและจัดการ metadata ของโมเดล โดยเก็บข้อมูลใน SQLite ของ instance ปัจจุบัน
