@@ -38,7 +38,7 @@
  $$("[data-go]").forEach(b=>{b.addEventListener("click",()=>showPage(b.dataset.go))});
  $$("[data-task]").forEach(b=>{b.addEventListener("click",()=>{showPage("chat");$("#prompt").value=b.dataset.task;$("#prompt").focus()})});
  $$("[data-agent]").forEach(b=>{b.onclick=()=>{showPage("chat");$("#prompt").value=b.dataset.agent+"\n";$("#prompt").focus()}});
- $("#newChat")?.addEventListener("click",()=>{if(typeof window.resetChat==="function")window.resetChat();showPage("chat")});
+ $("#newChat").onclick=()=>{if(typeof window.resetChat==="function")window.resetChat();showPage("chat")};
  $("#menuBtn").onclick=()=>$("#sidebar")?.classList.toggle("open");
  $("#langToggle")?.addEventListener("click",()=>{
    language=language==="th"?"en":"th";
