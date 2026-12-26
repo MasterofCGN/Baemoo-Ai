@@ -51,3 +51,18 @@ $('#knowledgeSearch')?.addEventListener('click',searchKnowledge);
 $('#knowledgeQuery')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchKnowledge()});
 $('#refreshKnowledge')?.addEventListener('click',loadKnowledge);
 
+$('#knowledgeEvaluate')?.addEventListener('click',async()=>{
+ const output=$('#knowledgeEvalResults');let cases,k;
+ try{cases=JSON.parse($('#knowledgeEvalCases').value);k=Number($('#knowledgeEvalK').value)}catch(e){output.textContent='JSON ไม่ถูกต้อง: '+e.message;return}
+ output.textContent='กำลังประเมินคุณภาพการค้นคืน…';$('#knowledgeEvaluate').disabled=true;
+ try{
+  const d=await api('/api/knowledge/evaluate',{method:'POST',body:JSON.stringify({cases,k})});
+  const metrics=[['Hit Rate@'+d.k,d.hit_rate_at_k],['Recall@'+d.k,d.recall_at_k],['Precision@'+d.k,d.precision_at_k],['MRR',d.mrr]];
+  output.innerHTML='<div class="eval-metrics">'+metrics.map(([label,value])=>'<div><small>'+esc(label)+'</small><b>'+Number(value).toFixed(3)+'</b></div>').join('')+'</div>'+
+   '<div class="eval-case-list">'+d.results.map(item=>'<article><div><b>Case '+item.case+' · '+(item.hit?'HIT':'MISS')+'</b><small>'+esc(item.query)+'</small></div><p>Expected: '+item.expected_count+' · Recall: '+item.recall_at_k.toFixed(3)+' · MRR: '+item.reciprocal_rank.toFixed(3)+'</p><small>Retrieved: '+(item.retrieved.map(x=>esc(x.filename)).join(', ')||'none')+'</small></article>').join('')+'</div>'+
+   '<small class="eval-note">Metrics are computed against your expected documents. Retrieval engine: '+esc(d.retrieval)+'</small>';
+ }catch(e){output.textContent='Evaluation error: '+e.message}
+ finally{$('#knowledgeEvaluate').disabled=false}
+});
+
+
