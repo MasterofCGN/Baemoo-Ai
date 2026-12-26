@@ -21,6 +21,7 @@
 - `GET /api/knowledge/documents` — รายการเอกสารที่นำเข้า
 - `GET /api/knowledge/search?q=...&limit=8` — ค้นคืน chunks พร้อมชื่อไฟล์และ SHA256
 - `DELETE /api/knowledge/documents/{document_id}` — ลบเอกสารและ chunks/index ที่เกี่ยวข้อง
+- `/api/chat` — ค้นคืนเอกสารที่เกี่ยวข้องสูงสุด 5 chunks แล้วส่งเป็น reference context ให้โมเดล พร้อม source markers และแสดงชื่อไฟล์ใน Chat UI
 
 ชนิดไฟล์ข้อความที่รองรับ: Markdown, TXT, HTML, XML, JSON, CSV/TSV, YAML, TOML, INI, Python, JavaScript/TypeScript, CSS, SQL, shell scripts และ logs
 
