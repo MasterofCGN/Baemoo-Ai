@@ -38,6 +38,7 @@ from baeboo.knowledge import (
     MAX_ARCHIVE_BYTES, delete_document, import_zip_archive,
     init_knowledge_store, ingest_document, list_documents, search_knowledge,
 )
+from baeboo.evaluation import evaluate_retrieval
 
 @app.middleware('http')
 async def optional_basic_auth(request: Request, call_next):
@@ -407,6 +408,17 @@ def api_knowledge_search(q: str, limit: int = 8):
         results = search_knowledge(c, q, limit)
     return {'query': q, 'results': results, 'retrieval': 'sqlite-fts5-keyword'}
     
+
+@app.post('/api/knowledge/evaluate')
+def api_knowledge_evaluate(payload: dict):
+    cases = payload.get('cases') if isinstance(payload, dict) else None
+    k = payload.get('k', 5) if isinstance(payload, dict) else 5
+    try:
+        with db() as c:
+            return evaluate_retrieval(c, cases, k=k)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
 
 @app.delete('/api/knowledge/documents/{document_id}')
 def api_knowledge_delete(document_id: int):
