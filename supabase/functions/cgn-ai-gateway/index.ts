@@ -186,8 +186,23 @@ Deno.serve(async (req: Request) => {
         method: "POST", headers, body: JSON.stringify(payload),
         signal: AbortSignal.timeout(65000),
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error("provider_request_failed:" + response.status);
+      const raw = await response.text();
+      let data: any = {};
+      try { data = raw ? JSON.parse(raw) : {}; } catch { data = {}; }
+      if (!response.ok) {
+        const providerMessage = cleanString(
+          data?.error?.message ?? data?.message ?? data?.error_description ?? data?.error,
+          220,
+        );
+        const providerCode = cleanString(data?.error?.code ?? data?.code ?? data?.error?.type, 80);
+        const retryAfter = response.headers.get("retry-after");
+        const detail = [providerCode, providerMessage].filter(Boolean).join(": ");
+        throw new Error(
+          "provider_request_failed:" + response.status
+          + (detail ? ":" + detail : "")
+          + (retryAfter ? ":retry_after=" + retryAfter : ""),
+        );
+      }
       if (provider === "anthropic") {
         const text = (data.content ?? []).filter((part: any) => part.type === "text").map((part: any) => part.text).join("");
         return { text, input: Number(data.usage?.input_tokens ?? 0), output: Number(data.usage?.output_tokens ?? 0) };
@@ -354,11 +369,18 @@ Deno.serve(async (req: Request) => {
     return json({ error: "unsupported_action" }, 400);
   } catch (error) {
     const message = safeError(error);
-    const status = message.includes("workspace_admin_required") ? 403
+    const providerFailure = message.match(/^provider_request_failed:(\\d{3})(?::(.*))?$/);
+    const providerStatus = providerFailure ? Number(providerFailure[1]) : 0;
+    const status = providerFailure && providerStatus >= 400 && providerStatus <= 599 ? providerStatus
+      : message.includes("workspace_admin_required") ? 403
       : message.includes("provider_not_connected") ? 400
       : message.includes("model_not_allowed") ? 400
-      : message.includes("provider_request_failed") ? 502
       : message.includes("workspace_membership_required") ? 403 : 500;
-    return json({ error: message }, status);
+    return json({
+      error: providerFailure ? "provider_request_failed" : message,
+      provider_status: providerFailure ? providerStatus : undefined,
+      detail: providerFailure ? cleanString(providerFailure[2], 260) : undefined,
+      diagnostic: providerFailure ? "The upstream provider rejected the request. Check the provider detail and model/key/billing." : undefined,
+    }, status);
   }
 });
