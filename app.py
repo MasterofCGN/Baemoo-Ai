@@ -25,20 +25,32 @@ CIPHER = Fernet(FERNET_KEY)
 
 app = FastAPI(title='Baeboo AI', version=APP_VERSION)
 security = HTTPBasic(auto_error=False)
-ADMIN_USER = os.getenv('BAEBOO_ADMIN_USER', '').strip()
+APP_ENV = os.getenv('BAEBOO_ENV', 'development').strip().lower()
+ADMIN_USER = os.getenv('BAEBOO_ADMIN_USER', '').strip() or 'admin'
 ADMIN_PASSWORD = os.getenv('BAEBOO_ADMIN_PASSWORD', '').strip()
+
+from baeboo.security import basic_auth_matches, is_loopback_host, production_config_errors
+
 @app.middleware('http')
 async def optional_basic_auth(request: Request, call_next):
-    if ADMIN_PASSWORD and request.url.path not in ('/api/health',):
-        from fastapi.responses import Response
-        auth = request.headers.get('authorization', '')
-        try:
-            import base64
-            scheme, token = auth.split(' ', 1)
-            user, password = base64.b64decode(token).decode().split(':', 1)
-            valid = scheme.lower() == 'basic' and secrets.compare_digest(user, ADMIN_USER or 'admin') and secrets.compare_digest(password, ADMIN_PASSWORD)
-        except Exception: valid = False
-        if not valid: return Response('Authentication required', status_code=401, headers={'WWW-Authenticate':'Basic'})
+    # Health is intentionally public for container/platform health checks.
+    if request.url.path == '/api/health':
+        return await call_next(request)
+
+    from fastapi.responses import Response
+    if ADMIN_PASSWORD:
+        valid = basic_auth_matches(
+            request.headers.get('authorization', ''),
+            ADMIN_USER,
+            ADMIN_PASSWORD,
+        )
+        if not valid:
+            return Response('Authentication required', status_code=401, headers={'WWW-Authenticate': 'Basic'})
+    else:
+        # Development without a password is loopback-only. Remote callers fail closed.
+        client_host = request.client.host if request.client else None
+        if APP_ENV == 'production' or not is_loopback_host(client_host):
+            return Response('Authentication configuration required', status_code=401, headers={'WWW-Authenticate': 'Basic'})
     return await call_next(request)
 app.mount('/static', StaticFiles(directory=ROOT / 'static'), name='static')
 
@@ -132,7 +144,11 @@ async def provider_chat(provider, cfg, model, messages, temperature):
     raise HTTPException(400,'Unsupported provider')
 
 @app.on_event('startup')
-def startup(): init_db()
+def startup():
+    config_errors = production_config_errors(os.environ)
+    if config_errors:
+        raise RuntimeError('Unsafe Baeboo AI production configuration: ' + '; '.join(config_errors))
+    init_db()
 
 @app.get('/', response_class=HTMLResponse)
 def home(): return (ROOT/'static'/'index.html').read_text(encoding='utf-8')
