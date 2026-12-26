@@ -20,6 +20,7 @@
 - `POST /api/knowledge/import` — อัปโหลดไฟล์เดี่ยวหรือ ZIP ผ่าน multipart form field `file`
 - `GET /api/knowledge/documents` — รายการเอกสารที่นำเข้า
 - `GET /api/knowledge/search?q=...&limit=8` — ค้นคืน chunks พร้อมชื่อไฟล์และ SHA256
+- `POST /api/knowledge/evaluate` — วัด Hit Rate@K, Recall@K, Precision@K และ MRR จาก test cases ที่ระบุ expected filenames หรือ document IDs (สูงสุด 100 cases, K=1–20); ทำงาน offline ไม่เรียก LLM/API ภายนอก
 - `DELETE /api/knowledge/documents/{document_id}` — ลบเอกสารและ chunks/index ที่เกี่ยวข้อง
 - `/api/chat` — ค้นคืนเอกสารที่เกี่ยวข้องสูงสุด 5 chunks แล้วส่งเป็น reference context ให้โมเดล พร้อม source markers และแสดงชื่อไฟล์ใน Chat UI
 
