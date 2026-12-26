@@ -25,7 +25,7 @@
 ชนิดไฟล์ข้อความที่รองรับ: Markdown, TXT, HTML, XML, JSON, CSV/TSV, YAML, TOML, INI, Python, JavaScript/TypeScript, CSS, SQL, shell scripts และ logs
 
 ข้อจำกัดและ guardrails:
-- ไฟล์เดี่ยวสูงสุด 5 MiB; ZIP สูงสุด 50 MiB, ไม่เกิน 250 entries และ uncompressed total 30 MiB
+- ไฟล์เดี่ยวสูงสุด 30 MiB; ZIP สูงสุด 50 MiB, ไม่เกิน 250 entries และ uncompressed total 60 MiB
 - ZIP path traversal และ symlink ถูกข้าม; ชนิดไฟล์ที่ไม่รองรับถูกข้าม; เนื้อหา text ต้องเป็น UTF-8
 - เนื้อหา HTML จะตัด script/style/noscript/svg ก่อน index
 - SHA256 ใช้ตรวจ duplicate แบบ idempotent; chunks มี filename, document ID และตำแหน่งอักขระ
