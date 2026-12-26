@@ -1,4 +1,4 @@
-# Baeboo AI — Model & Data Factory
+# CGN AI System — Model & Data Factory
 
 Status: implementation blueprint. This document does not authorize any model-training job.
 
@@ -44,7 +44,7 @@ A release report records model, dataset, harness, hardware, seed, commit, metric
 
 ## 7. Serving and deployment
 - Registry states: imported, experimental, validated, staged, production and retired.
-- Inference adapters expose a stable Baeboo API independent of serving engine.
+- Inference adapters expose a stable CGN AI System API independent of serving engine.
 - vLLM is a candidate for supported GPU-backed serving. Start with one GPU if model fits; use tensor parallelism for multi-GPU single node; consider tensor plus pipeline parallelism across nodes only when benchmark justifies it.
 - Benchmark throughput, latency, context, batching and KV cache under expected workload.
 - Roll out through staging/canary/champion-challenger; preserve prior known-good version and rollback path.
