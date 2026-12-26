@@ -34,6 +34,10 @@ from baeboo.model_registry import (
     ModelRecord, create_model, delete_model, get_model,
     init_model_registry, list_models, update_model,
 )
+from baeboo.knowledge import (
+    MAX_ARCHIVE_BYTES, delete_document, import_zip_archive,
+    init_knowledge_store, ingest_document, list_documents, search_knowledge,
+)
 
 @app.middleware('http')
 async def optional_basic_auth(request: Request, call_next):
