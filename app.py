@@ -23,7 +23,7 @@ if not SECRET:
 FERNET_KEY = __import__('base64').urlsafe_b64encode(hashlib.sha256(SECRET.encode()).digest())
 CIPHER = Fernet(FERNET_KEY)
 
-app = FastAPI(title='Baeboo AI', version=APP_VERSION)
+app = FastAPI(title='CGN AI System', version=APP_VERSION)
 security = HTTPBasic(auto_error=False)
 APP_ENV = os.getenv('BAEBOO_ENV', 'development').strip().lower()
 ADMIN_USER = os.getenv('BAEBOO_ADMIN_USER', '').strip() or 'admin'
@@ -107,7 +107,7 @@ class ChatInput(BaseModel):
     provider: str
     model: Optional[str] = None
     message: str = Field(min_length=1, max_length=30000)
-    system_prompt: Optional[str] = 'You are Baeboo AI. Be helpful, accurate, and concise.'
+    system_prompt: Optional[str] = 'You are BaeMoo AI, the first AI assistant in CGN AI System. Be helpful, accurate, and concise.'
     temperature: float = Field(default=0.7, ge=0, le=2)
 
 async def provider_chat(provider, cfg, model, messages, temperature):
@@ -147,7 +147,7 @@ async def provider_chat(provider, cfg, model, messages, temperature):
 def startup():
     config_errors = production_config_errors(os.environ)
     if config_errors:
-        raise RuntimeError('Unsafe Baeboo AI production configuration: ' + '; '.join(config_errors))
+        raise RuntimeError('Unsafe CGN AI System production configuration: ' + '; '.join(config_errors))
     init_db()
 
 @app.get('/', response_class=HTMLResponse)
@@ -162,7 +162,7 @@ def status():
     with db() as c:
         totals=c.execute('SELECT COALESCE(SUM(prompt_tokens),0) p, COALESCE(SUM(completion_tokens),0) q, COALESCE(SUM(total_tokens),0) t FROM usage').fetchone()
         chats=c.execute('SELECT COUNT(*) n FROM conversations').fetchone()['n']
-    return {'name':'Baeboo AI','version':APP_VERSION,'providers':configured,'usage':dict(totals),'conversations':chats,'credits_note':'แสดง token usage ที่ API ส่งกลับ ไม่ใช่ยอดเงินหรือเครดิตคงเหลือในบัญชีผู้ให้บริการ'}
+    return {'name':'CGN AI System','first_model':'BaeMoo AI','version':APP_VERSION,'providers':configured,'usage':dict(totals),'conversations':chats,'credits_note':'แสดง token usage ที่ API ส่งกลับ ไม่ใช่ยอดเงินหรือเครดิตคงเหลือในบัญชีผู้ให้บริการ'}
 
 @app.get('/api/providers')
 def providers(): return [{'id':k,**v} for k,v in PROVIDERS.items()]
@@ -190,7 +190,7 @@ async def test_provider(provider:str):
     if not cfg: raise HTTPException(400,'ยังไม่ได้ตั้งค่า API key')
     model=cfg.get('model')
     try:
-        text,pt,ct,_=await provider_chat(provider,cfg,model,[{'role':'user','content':'Reply with exactly: Baeboo connection OK'}],0)
+        text,pt,ct,_=await provider_chat(provider,cfg,model,[{'role':'user','content':'Reply with exactly: BaeMoo AI connection OK'}],0)
         return {'ok':True,'model':model,'reply':text,'prompt_tokens':pt,'completion_tokens':ct}
     except HTTPException: raise
     except Exception as e: raise HTTPException(502,str(e)[:1000])
@@ -258,7 +258,7 @@ async def usage_events(request:Request):
 @app.get('/api/update/check')
 async def update_check(owner:str, repo:str):
     if not owner.replace('-','').replace('_','').isalnum() or not repo.replace('-','').replace('_','').isalnum(): raise HTTPException(400,'Invalid GitHub repository')
-    async with httpx.AsyncClient(timeout=20,headers={'Accept':'application/vnd.github+json','User-Agent':'BaebooAI-Updater'}) as client:
+    async with httpx.AsyncClient(timeout=20,headers={'Accept':'application/vnd.github+json','User-Agent':'CGNAISystem-Updater'}) as client:
         r=await client.get(f'https://api.github.com/repos/{owner}/{repo}/releases/latest')
         if r.status_code==404: raise HTTPException(404,'ไม่พบ GitHub Release ล่าสุด โปรดสร้าง Release ก่อน')
         if r.status_code>=400: raise HTTPException(502,f'GitHub error: {r.text[:500]}')
