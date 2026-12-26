@@ -37,7 +37,7 @@
     if(!currentUser||!workspaceId){root.innerHTML='<div class="notice-panel">ลงชื่อเข้าใช้และสร้าง Workspace ก่อนจึงจะเชื่อมต่อ API ได้</div>';return}
     root.innerHTML='<div class="note">กำลังโหลด Provider Connections…</div>';
     try{
-      const data=await invoke("providers_list");providerRows=data.providers||[];const map=new Map(providerRows.map(x=>[x.provider,x]));
+      const data=await invoke("providers_list");providerRows=data.providers||[];const selected=providerRows.find(x=>x.provider===$("provider")?.value&&x.status==="connected")||providerRows.find(x=>x.status==="connected");if(selected&&$("provider")){$("provider").value=selected.provider;if($("model")&&!$("model").value.trim())$("model").value=selected.allowed_models?.[0]||"";}const map=new Map(providerRows.map(x=>[x.provider,x]));
       root.innerHTML=Object.keys(labels).map(p=>{
         const row=map.get(p),model=row?.allowed_models?.[0]||"",connected=row?.status==="connected";
         return '<article class="provider-card"><div class="provider-head"><b>'+labels[p]+'</b><span class="soft-tag">'+(connected?"CONNECTED":"NOT CONNECTED")+'</span></div>'+
