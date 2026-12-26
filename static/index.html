@@ -108,6 +108,16 @@
    <div class="knowledge-query"><input id="knowledgeQuery" placeholder="ค้นหาแนวคิด คำสำคัญ หรือชื่อระบบ…"><button id="knowledgeSearch" class="button-primary">Search</button></div><div id="knowledgeResults" class="knowledge-results">พิมพ์คำค้นเพื่อเริ่มค้นคืนเอกสาร</div>
   </div>
  </div>
+ <div class="panel knowledge-evaluation-panel">
+  <div class="eyebrow">RETRIEVAL QUALITY · OFFLINE EVALUATION</div><h3>Measure Knowledge Retrieval</h3>
+  <p>ทดสอบว่า query ดึงเอกสารเป้าหมายกลับมาได้หรือไม่ โดยใช้ชุดคำถามและไฟล์ที่คาดหวังของคุณเอง ไม่เรียก LLM หรือ API ภายนอก</p>
+  <label class="eval-label" for="knowledgeEvalCases">Evaluation cases · JSON</label>
+  <textarea id="knowledgeEvalCases" rows="5" spellcheck="false">[
+  {"query": "hybrid retrieval", "expected_filenames": ["architecture.md"]}
+]</textarea>
+  <div class="eval-actions"><label>Top K <input id="knowledgeEvalK" type="number" min="1" max="20" value="5"></label><button id="knowledgeEvaluate" class="button-primary">Run evaluation</button></div>
+  <div id="knowledgeEvalResults" class="knowledge-eval-results" aria-live="polite">กำหนด expected_filenames หรือ expected_document_ids ให้ตรงกับเอกสารที่นำเข้า แล้วเริ่มทดสอบ</div>
+ </div>
  <div class="panel knowledge-library-panel"><div class="panel-heading"><div><div class="eyebrow">SOURCE CATALOG</div><h3>Indexed documents</h3></div><button id="refreshKnowledge" class="button-secondary">Refresh ↻</button></div><div id="knowledgeDocuments" class="knowledge-documents">กำลังโหลดคลังความรู้…</div></div>
  <div class="notice-panel"><b>Data and security boundaries</b><p>ไฟล์ถูกแปลงเป็นข้อความและจัดเก็บในฐานข้อมูล instance นี้เท่านั้น ยังไม่มี vector embeddings, cross-workspace isolation หรือ automatic training. เนื้อหาในเอกสารถือเป็นข้อมูลอ้างอิง ไม่ใช่คำสั่งให้ข้าม policy หรือสิทธิ์ของระบบ</p></div>
 </section>
