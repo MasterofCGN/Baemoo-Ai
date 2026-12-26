@@ -1,4 +1,4 @@
-name: Baeboo AI Foundation CI
+name: CGN AI System Foundation CI
 
 on:
   push:
