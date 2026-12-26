@@ -58,6 +58,8 @@ jobs:
         run: node --check static/app.js && node --check static/factory-ui.js && node --check static/automation.js && node --check static/cloud.js
       - name: Validate frontend asset references
         run: python -c "from pathlib import Path; h=Path('static/index.html').read_text(); assert '/static/app.js' in h and '/static/factory-ui.js' in h and 'id=\"factoryPage\"' in h; print('frontend references OK')"
+      - name: Validate BaeMoo cloud bootstrap
+        run: python -c "from pathlib import Path; h=Path('static/index.html').read_text(); c=Path('static/cloud.js').read_text(); assert 'window.CGN_CLOUD_MODE=true;' in h and 'BaeMoo AI' in h and '/static/cloud.js' in h; assert 'providerRows.find' in c; assert 'value=\"custom\"' not in h; print('BaeMoo cloud bootstrap OK')"
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Apply PostgreSQL migration
