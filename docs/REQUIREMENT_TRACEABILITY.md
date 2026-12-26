@@ -1,4 +1,4 @@
-# Baeboo AI — Requirement Traceability (1–60)
+# CGN AI System — Requirement Traceability (1–60)
 
 Source: decisions made in this conversation. Requirements 1–47 were explicitly selected by the owner. The owner then delegated remaining A/B/C/D answers; 48–60 are assistant-selected D defaults under that delegation. Capability scope is accepted for architecture planning; implementation is staged by BUILD_ROADMAP.md.
 
