@@ -1,4 +1,4 @@
-# Baeboo AI — Integration Approval Matrix
+# CGN AI System — Integration Approval Matrix
 
 This policy converts the platform's autonomy goal into executable action boundaries.
 
