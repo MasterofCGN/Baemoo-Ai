@@ -1,6 +1,6 @@
 # Supabase database migrations
 
-All files in this folder are read-back copies of applied migrations from live project `rvowqkyxcjxvkwecdpux` (CGN-AI-System, ap-northeast-1), not speculative SQL.
+All files in this folder are read-back copies of applied migrations from live project rvowqkyxcjxvkwecdpux (CGN-AI-System, ap-northeast-1), not speculative SQL.
 
 Applied migration history:
 - 20261226115346 secure_rls_auto_enable_function
@@ -14,7 +14,8 @@ Applied migration history:
 - 20261226122930 cgn_prevent_internal_event_retrigger_v1
 - 20261226122954 cgn_runtime_stale_job_recovery_v1
 - 20261226123218 cgn_enqueue_workflow_invoker_security_v1
+- 20261226123520 cgn_install_core_plugins_on_workspace_bootstrap_v1
 
 Do not replay these versions against the already-migrated remote database. Create a new timestamped migration for future changes and verify it before applying.
 
-The separate root `migrations/0001_platform_core.sql` creates the legacy `baeboo` schema for the standalone PostgreSQL CI fixture. It is not the live public-schema migration history.
+The separate root migrations/0001_platform_core.sql creates the legacy baeboo schema for the standalone PostgreSQL CI fixture. It is not the live public-schema migration history.
