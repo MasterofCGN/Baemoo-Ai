@@ -1,4 +1,4 @@
-# Baeboo AI — Repository Audit Baseline
+# CGN AI System — Repository Audit Baseline
 
 Repository: https://github.com/MasterofCGN/Baemoo-Ai  
 Baseline branch: main  
@@ -6,7 +6,7 @@ Baseline commit: ee0958de3a473698998fb3bc62bc45597b702616
 Audit method: GitHub metadata/tree and source-file review; not a full local build, dynamic security test or penetration test.
 
 ## 1. Current shape
-- Product docs identify Baeboo AI FullSystem v2.0 / application version 2.0.0.
+- Product docs identify CGN AI System FullSystem v2.0 / application version 2.0.0.
 - Backend: FastAPI, single-file app.py, SQLite, HTTPX and Fernet encryption.
 - Frontend: static PWA under static/ with HTML/CSS/JavaScript.
 - Provider adapters: OpenAI-compatible providers, Anthropic Messages API, Gemini generateContent API and custom compatible endpoint.
